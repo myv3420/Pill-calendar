@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>マイ・シフト＆ピル・カレンダー v2</title>
+    <style>
+        :root {
+            --bg-color: #121016;
+            --card-bg: #1c1824;
+            --primary-color: #7b589c;
+            --accent-glow: #70e3cb;
+            --text-main: #e2dfeb;
+            --text-sub: #968fa3;
+            --day-shift: #5e5233;
+            --night-shift: #2e355c;
+            --holiday-shift: #472828;
+            --sat-color: #94b3ff;
+            --sun-hol-color: #ff9494;
+            --period-bg: rgba(168, 76, 92, 0.45);
+            --period-border: #a84c5c;
+            --pill-taken-bg: rgba(67, 160, 115, 0.35);
+            --pill-taken-border: #43a047;
+        }
+
+        *, *::before, *::after {
+            box-shadow: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.4;
+            padding-bottom: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            overflow: hidden;
+            padding-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .header {
+            background-color: #252030;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 7px 10px;
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+        }
+        .header-prediction {
+            flex: 1;
+            background: #16131c;
+            border-radius: 10px;
+            border: 1px solid rgba(255,148,148,0.15);
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            color: #ff9494;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+        }
+        .header-miss {
+            background: #16131c;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 5px 14px;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            white-space: nowrap;
+            text-align: center;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-width: 155px;
+        }
+
+        .today-card {
+            margin: 8px 12px 0 12px;
+            background: #16131c;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.04);
+            overflow: hidden;
+        }
+        .today-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px 6px 14px;
+        }
+        .today-card-date {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+        }
+        .today-card-shift {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: #2a2336;
+            color: var(--text-sub);
+        }
+        .today-card-shift.early { background: var(--day-shift); color: #ffe099; }
+        .today-card-shift.late  { background: var(--night-shift); color: #b3c0ff; }
+        .today-card-shift.holiday { background: var(--holiday-shift); color: #ffb3b3; }
+
+        .status-card {
+            text-align: center;
+            padding: 4px 14px 10px 14px;
+            background: transparent;
+            border: none;
+        }
+
+        .status-title { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 2px; }
+        .status-value { font-size: 1.3rem; font-weight: bold; margin-bottom: 4px; letter-spacing: 0.5px; }
+        .status-value.taken { color: #81c784; }
+        .status-value.not-taken { color: #ff8a80; }
+
+        .record-btn {
+            width: 100%;
+            margin: 0;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-main);
+            background: linear-gradient(135deg, #8e66b3, #654685);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+        .record-btn.locked {
+            background: #252030;
+            color: var(--text-sub);
+            box-shadow: none;
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-radius: 0 0 18px 18px;
+        }
+
+        .calendar-container {
+            padding: 4px 10px;
+            width: 100%;
+        }
+
+        .calendar-frame {
+            background: #16131c;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .calendar-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px 6px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .month-nav-btn {
+            background: #252030;
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-header-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #70e3cb;
+            letter-spacing: 0.5px;
+        }
+
+        .weekdays-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            padding: 8px 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--text-sub);
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .weekday.sat { color: var(--sat-color); }
+        .weekday.sun { color: var(--sun-hol-color); }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            padding: 6px;
+            width: 100%;
+        }
+
+        .day-cell {
+            aspect-ratio: 1 / 1.2;
+            background: #201a29;
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 2px 4px 2px;
+            cursor: pointer;
+            position: relative;
+            min-width: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .day-cell.other-month { opacity: 0.25; }
+        .day-cell.today {
+            border: 1.5px solid var(--accent-glow) !important;
+            box-shadow: 0 0 8px rgba(112, 227, 203, 0.3);
+        }
+        .day-cell.multi-selected {
+            border: 2px dashed #ffeb3b !important;
+            box-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+            transform: scale(0.96);
+        }
+        .day-cell.is-period {
+            background-color: var(--period-bg) !important;
+            border-color: var(--period-border);
+        }
+
+        .day-cell.pill-taken {
+            background-color: var(--pill-taken-bg) !important;
+            border-color: var(--pill-taken-border);
+        }
+        .day-cell.pill-taken.is-period {
+            background: linear-gradient(135deg, var(--period-bg), var(--pill-taken-bg)) !important;
+            border-color: #ba6b7c;
+        }
+
+        /* 長押し中のフラッシュ表示 */
+        .day-cell.period-holding {
+            outline: 2px solid rgba(255, 148, 148, 0.9);
+            background-color: rgba(168, 76, 92, 0.25) !important;
+        }
+
+        .day-cell .cell-date {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--text-main);
+        }
+        .day-cell.sat .cell-date { color: var(--sat-color); }
+        .day-cell.sun .cell-date, .day-cell.holiday .cell-date { color: var(--sun-hol-color); }
+
+        .day-cell .cell-shift-badge {
+            width: 70%;
+            height: 3px;
+            border-radius: 2px;
+            background: #2a2336;
+            font-size: 0;
+        }
+        .day-cell.shift-early .cell-shift-badge { background-color: #94804f; }
+        .day-cell.shift-late .cell-shift-badge { background-color: #4a548c; }
+        .day-cell.shift-holiday .cell-shift-badge { background-color: #8c4e4e; }
+
+        .day-cell .cell-pill-status {
+            font-size: 0;
+            text-align: center;
+            line-height: 1;
+        }
+        .day-cell.pill-taken .cell-pill-status,
+        .day-cell.is-period .cell-pill-status {
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+
+
+        /* ⚙️ 設定ドロワー */
+        /* 引っ張りタブ */
+        .pull-tab {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            background: #2e293a;
+            border-radius: 14px 14px 0 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-bottom: none;
+            padding: 8px 0 4px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            z-index: 50;
+            touch-action: none;
+        }
+        .pull-tab-bar {
+            width: 36px; height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+        .pull-tab-label {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+            padding-bottom: 2px;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 60;
+            display: none;
+        }
+        .drawer-overlay.show { display: block; }
+
+        .drawer {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: #1c1824;
+            border-radius: 24px 24px 0 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 16px 48px 16px;
+            z-index: 70;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+            will-change: transform;
+        }
+        .drawer.show { transform: translateY(0); }
+        .drawer.no-transition { transition: none; }
+
+        .drawer-handle {
+            width: 36px; height: 4px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 2px;
+            margin: 0 auto 16px auto;
+        }
+        .drawer-title {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+            padding-left: 4px;
+        }
+        .drawer-section {
+            margin-bottom: 14px;
+        }
+        .drawer-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .drawer-btn {
+            flex: 1;
+            padding: 11px 6px;
+            background: #16131c;
+            border: 1px solid rgba(255,255,255,0.07);
+            color: var(--text-main);
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .drawer-btn.early { background-color: var(--day-shift); color: #ffe099; border-color: transparent; }
+        .drawer-btn.late  { background-color: var(--night-shift); color: #b3c0ff; border-color: transparent; }
+        .drawer-btn.holiday { background-color: var(--holiday-shift); color: #ffb3b3; border-color: transparent; }
+        .drawer-btn.period { background-color: #5c2230; color: #ffb3b3; border-color: rgba(168,76,92,0.5); }
+        .drawer-btn.mode-active { background: #b494ff; color: #120036; font-weight: 900; box-shadow: 0 0 10px rgba(180,148,255,0.4); }
+
+        /* モーダル共通 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-content {
+            background: #252030;
+            width: 85%;
+            max-width: 320px;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        .modal-title { font-weight: bold; margin-bottom: 15px; color: #70e3cb; }
+        .modal-btn-group { display: flex; flex-direction: column; gap: 10px; }
+        .modal-btn {
+            padding: 12px 10px; background: #16131c; border: 1px solid rgba(255,255,255,0.05);
+            color: #fff; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.95rem;
+        }
+        .modal-close { margin-top: 15px; color: var(--text-sub); background: transparent; border: none; cursor: pointer; font-size: 0.85rem; }
+
+        /* 設定モーダル */
+        .settings-modal-content {
+            background: #252030;
+            width: 90%;
+            max-width: 340px;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .settings-section {
+            margin-bottom: 16px;
+        }
+        .settings-label {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+            text-align: left;
+        }
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            background: #16131c;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .settings-row-label {
+            flex: 1;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            text-align: left;
+        }
+        .settings-time-input {
+            background: #2e293a;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.9rem;
+            width: 90px;
+            text-align: center;
+        }
+        .settings-save-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #8e66b3, #654685);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* CSVモーダル */
+        .csv-modal-content {
+            background: #252030;
+            width: 90%;
+            max-width: 340px;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .csv-btn {
+            width: 100%;
+            padding: 12px;
+            background: #16131c;
+            border: 1px solid rgba(255,255,255,0.07);
+            color: var(--text-main);
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .csv-btn:last-of-type { margin-bottom: 0; }
+        .csv-btn-icon { font-size: 1.3rem; }
+        .csv-btn-text { display: flex; flex-direction: column; }
+        .csv-btn-title { font-size: 0.9rem; color: var(--text-main); }
+        .csv-btn-desc { font-size: 0.72rem; color: var(--text-sub); margin-top: 1px; }
+
+        .import-area {
+            margin-top: 10px;
+            padding: 10px;
+            background: #16131c;
+            border-radius: 12px;
+            border: 1px dashed rgba(255,255,255,0.1);
+            display: none;
+        }
+        .import-area.show { display: block; }
+        .import-file-input {
+            display: none;
+        }
+        .import-file-label {
+            display: block;
+            padding: 10px;
+            background: #2e293a;
+            border-radius: 10px;
+            color: var(--text-sub);
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .import-result {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: #81c784;
+            text-align: center;
+        }
+
+        /* トースト通知 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #2e293a;
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 200;
+            pointer-events: none;
+            white-space: nowrap;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div id="period-prediction-text" class="header-prediction" onclick="openPeriodAnalysis()" style="cursor:pointer;">🔮 予測：—</div>
+        <div id="miss-counter" class="header-miss">
+            💊 今月 <span id="miss-count-num" style="font-size:1.05rem;font-weight:bold;color:#ff8a80;">—</span>回 飲み忘れ
+        </div>
+    </div>
+
+    <div class="today-card">
+        <div class="today-card-top">
+            <div class="today-card-date">今日（<span id="current-date-str">--/--</span>）の記録状態</div>
+            <div id="today-shift-badge" class="today-card-shift">昼☀️</div>
+        </div>
+        <div class="status-card">
+            <div id="status-display" class="status-value not-taken">まだ飲んでいません ❌</div>
+            <div id="target-time-hint" style="font-size: 0.75rem; color: var(--text-sub);"></div>
+        </div>
+        <button id="record-main-btn" class="record-btn" onclick="handleMainButtonClick()">
+            今のタイミングで服用を記録する 💊
+        </button>
+    </div>
+
+    <div class="calendar-container">
+        <div class="calendar-frame">
+            <div class="calendar-header-flex">
+                <button class="month-nav-btn" onclick="navigateMonth(-1)">〈</button>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                    <div class="calendar-header-title" id="calendar-month-text">----年 --月</div>
+                    <button id="today-nav-btn" onclick="goToToday()" style="display:none;font-size:0.65rem;padding:2px 10px;background:#252030;border:1px solid rgba(112,227,203,0.4);color:#70e3cb;border-radius:10px;cursor:pointer;">今日へ戻る ↩</button>
+                </div>
+                <button class="month-nav-btn" onclick="navigateMonth(1)">〉</button>
+            </div>
+            <div class="weekdays-grid">
+                <div class="weekday">月</div><div class="weekday">火</div><div class="weekday">水</div>
+                <div class="weekday">木</div><div class="weekday">金</div><div class="weekday sat">土</div><div class="weekday sun">日</div>
+            </div>
+            <div class="days-grid" id="calendar-days-container"></div>
+        </div>
+    </div>
+
+    <!-- 複数選択中のみ表示される一括バー -->
+    <div id="bulk-bar" style="display:none; margin: 6px 10px 0 10px; gap: 6px; flex-direction: column;">
+        <div style="display:flex; gap:6px;">
+            <button class="drawer-btn early" style="flex:1;" onclick="assignShiftToSelected('early')">昼☀️一括</button>
+            <button class="drawer-btn late" style="flex:1;" onclick="assignShiftToSelected('late')">夜🌙一括</button>
+            <button class="drawer-btn holiday" style="flex:1;" onclick="assignShiftToSelected('holiday')">休💤一括</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ⚙️ フローティングボタン -->
+<div class="pull-tab" id="pull-tab">
+    <div class="pull-tab-bar"></div>
+    <div class="pull-tab-label">メニュー ︿</div>
+</div>
+
+<!-- ドロワー -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+    <div class="drawer-handle" onclick="closeDrawer()" style="cursor:pointer; padding: 8px 0; margin: -8px 0 8px 0; width:100%; display:flex; justify-content:center;"><div style="width:36px;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;"></div></div>
+
+    <div class="drawer-section">
+        <div class="drawer-title">📅 シフト一括登録（複数選択してから）</div>
+        <div class="drawer-row">
+            <button class="drawer-btn" id="mode-toggle-btn" onclick="toggleMultiSelectMode()">🖱️ 複数選択</button>
+        </div>
+        <div class="drawer-row">
+            <button class="drawer-btn early" onclick="assignShiftToSelected('early')">昼☀️一括</button>
+            <button class="drawer-btn late" onclick="assignShiftToSelected('late')">夜🌙一括</button>
+            <button class="drawer-btn holiday" onclick="assignShiftToSelected('holiday')">休💤一括</button>
+        </div>
+    </div>
+
+    <div class="drawer-section">
+        <div class="drawer-title">🗂️ データ管理・設定</div>
+        <div class="drawer-row">
+            <button class="drawer-btn" style="background:linear-gradient(135deg,#3b2d52,#2a1f3d);border-color:rgba(123,88,156,0.4);color:#c9a8ff;" onclick="openStartDateModal(); closeDrawer()">⚙️ ピル・生理の初期設定</button>
+        </div>
+        <div class="drawer-row">
+            <button class="drawer-btn" onclick="openCsvModal(); closeDrawer()">📂 CSVバックアップ</button>
+            <button class="drawer-btn" onclick="openSettingsModal(); closeDrawer()">🔔 通知時間設定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 生理分析モーダル -->
+<div class="modal-overlay" id="period-analysis-modal" onclick="closePeriodAnalysis()">
+    <div class="modal-content" style="max-width:340px;text-align:left;" onclick="event.stopPropagation()">
+        <div class="modal-title" style="text-align:center;">🩸 生理周期の分析</div>
+        <div id="period-analysis-content" style="font-size:0.82rem;line-height:1.8;color:var(--text-sub);"></div>
+        <button class="modal-close" onclick="closePeriodAnalysis()" style="width:100%;margin-top:14px;text-align:center;display:block;">閉じる</button>
+    </div>
+</div>
+
+<!-- 日付クリックモーダル -->
+<div class="modal-overlay" id="date-modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-title" id="modal-date-title">0000年00月00日</div>
+        <div class="modal-btn-group">
+            <button class="modal-btn" id="mbtn-pill" onclick="modalTogglePill()">💊 ピル服用を記録する</button>
+            <button class="modal-btn" id="mbtn-period" onclick="modalTogglePeriod()">🩸 生理を記録する (オン/オフ)</button>
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.05); margin: 5px 0;">
+            <button class="modal-btn" id="mbtn-s-early" onclick="modalSetShift('early')">☀️ シフトを「昼勤」に</button>
+            <button class="modal-btn" id="mbtn-s-late" onclick="modalSetShift('late')">🌙 シフトを「夜勤」に</button>
+            <button class="modal-btn" id="mbtn-s-holiday" onclick="modalSetShift('holiday')">💤 シフトを「お休み」に</button>
+        </div>
+        <button class="modal-close" onclick="closeModal()">閉じる</button>
+    </div>
+</div>
+
+<!-- 生理長押し：日付指定モーダル -->
+<div class="modal-overlay" id="period-date-modal" onclick="closePeriodDateModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-title">🩸 生理期間を日付指定</div>
+        <div style="font-size:0.82rem;color:var(--text-sub);margin-bottom:12px;">開始日〜終了日を入力して一括登録できます</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:0.82rem;color:var(--text-sub);width:50px;text-align:right;">開始</span>
+                <input type="date" id="period-start-input" style="flex:1;background:#16131c;border:1px solid rgba(255,255,255,0.1);color:var(--text-main);border-radius:10px;padding:8px;font-size:0.9rem;">
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:0.82rem;color:var(--text-sub);width:50px;text-align:right;">終了</span>
+                <input type="date" id="period-end-input" style="flex:1;background:#16131c;border:1px solid rgba(255,255,255,0.1);color:var(--text-main);border-radius:10px;padding:8px;font-size:0.9rem;">
+            </div>
+        </div>
+        <button class="settings-save-btn" style="margin-top:14px;" onclick="registerPeriodRange()">🩸 この期間を生理に設定</button>
+        <button class="modal-close" onclick="closePeriodDateModal()">閉じる</button>
+    </div>
+</div>
+
+<!-- ピル開始日設定モーダル -->
+<div class="modal-overlay" id="start-date-modal" onclick="closeStartDateModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-title">⚙️ ピル・生理の初期設定</div>
+        <div style="font-size:0.82rem;color:var(--text-sub);margin-bottom:14px;">新しいシートを飲み始めた日を設定してください。飲み忘れカウントの基準になります。</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+            <span style="font-size:0.85rem;color:var(--text-sub);">開始日</span>
+            <input type="date" id="pill-start-date" style="flex:1;background:#16131c;border:1px solid rgba(255,255,255,0.1);color:var(--text-main);border-radius:10px;padding:10px;font-size:0.95rem;">
+        </div>
+        <div id="start-date-current" style="font-size:0.78rem;color:var(--text-sub);margin-bottom:12px;text-align:center;"></div>
+        <div style="margin-bottom:14px;">
+            <div style="font-size:0.78rem;color:var(--text-sub);margin-bottom:6px;">🩸 生理終了日の初期設定（開始日＋何日）</div>
+            <div style="display:flex;align-items:center;gap:10px;background:#16131c;padding:8px 12px;border-radius:10px;">
+                <span style="font-size:0.85rem;color:var(--text-main);flex:1;">開始日から</span>
+                <input type="number" id="period-default-days" min="1" max="14" value="5"
+                    style="width:55px;background:#2e293a;border:1px solid rgba(255,255,255,0.1);color:var(--text-main);border-radius:8px;padding:6px;font-size:0.9rem;text-align:center;">
+                <span style="font-size:0.85rem;color:var(--text-main);">日間</span>
+            </div>
+        </div>
+        <button class="settings-save-btn" onclick="saveStartDate()">✅ 保存する</button>
+        <button class="modal-close" onclick="closeStartDateModal()">閉じる</button>
+    </div>
+</div>
+
+<!-- CSVモーダル -->
+<div class="modal-overlay" id="csv-modal" onclick="closeCsvModal()">
+    <div class="csv-modal-content" onclick="event.stopPropagation()">
+        <div class="modal-title">📂 CSV バックアップ</div>
+        <button class="csv-btn" onclick="exportAllCSV()">
+            <span class="csv-btn-icon">⬇️</span>
+            <span class="csv-btn-text">
+                <span class="csv-btn-title">全データをCSVで書き出す</span>
+                <span class="csv-btn-desc">シフト・服用記録・生理データを一括出力</span>
+            </span>
+        </button>
+        <button class="csv-btn" onclick="exportPeriodCSV()">
+            <span class="csv-btn-icon">🩸</span>
+            <span class="csv-btn-text">
+                <span class="csv-btn-title">生理記録のみCSV書き出し</span>
+                <span class="csv-btn-desc">生理期間の日付のみを出力</span>
+            </span>
+        </button>
+        <button class="csv-btn" onclick="exportPillCSV()">
+            <span class="csv-btn-icon">💊</span>
+            <span class="csv-btn-text">
+                <span class="csv-btn-title">服用記録のみCSV書き出し</span>
+                <span class="csv-btn-desc">服用日・時刻を出力</span>
+            </span>
+        </button>
+        <button class="csv-btn" onclick="document.getElementById('import-area').classList.toggle('show')">
+            <span class="csv-btn-icon">⬆️</span>
+            <span class="csv-btn-text">
+                <span class="csv-btn-title">CSVからインポート（復元）</span>
+                <span class="csv-btn-desc">書き出したCSVファイルをアプリに読み込む</span>
+            </span>
+        </button>
+        <div class="import-area" id="import-area">
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <label style="flex:1;display:flex;align-items:center;gap:6px;padding:8px;background:#2e293a;border-radius:10px;cursor:pointer;font-size:0.82rem;">
+                    <input type="radio" name="import-mode" value="merge" checked> 追記（既存データ保持）
+                </label>
+                <label style="flex:1;display:flex;align-items:center;gap:6px;padding:8px;background:#2e293a;border-radius:10px;cursor:pointer;font-size:0.82rem;">
+                    <input type="radio" name="import-mode" value="overwrite"> 上書き（全て置換）
+                </label>
+            </div>
+            <label class="import-file-label" for="import-file-input">📁 CSVファイルを選択</label>
+            <input type="file" id="import-file-input" class="import-file-input" accept=".csv" onchange="importCSV(event)">
+            <div class="import-result" id="import-result"></div>
+        </div>
+        <button class="modal-close" onclick="closeCsvModal()">閉じる</button>
+    </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-overlay" id="settings-modal" onclick="closeSettingsModal()">
+    <div class="settings-modal-content" onclick="event.stopPropagation()">
+        <div class="modal-title">⚙️ 設定</div>
+        <div class="settings-section">
+            <div class="settings-label">🔔 ピル服用の通知タイミング</div>
+            <div class="settings-row">
+                <span class="settings-row-label">☀️ 昼勤モード（朝）</span>
+                <input type="time" id="notify-early-time" class="settings-time-input" value="07:30">
+            </div>
+            <div class="settings-row">
+                <span class="settings-row-label">🌙 夜勤モード（夜）</span>
+                <input type="time" id="notify-late-time" class="settings-time-input" value="19:30">
+            </div>
+        </div>
+
+        <button class="settings-save-btn" onclick="saveSettings()">✅ 設定を保存する</button>
+        <button class="modal-close" onclick="closeSettingsModal()">閉じる</button>
+    </div>
+</div>
+
+<!-- トースト -->
+<div class="toast" id="toast"></div>
+
+<script>
+    // ===== STATE =====
+    let state = {
+        globalShift: 'early',
+        history: {},
+        periods: [],
+        customShifts: {}
+    };
+
+    let settings = {
+        notifyEarlyTime: '07:30',
+        notifyLateTime: '19:30',
+        predictDays: 5,
+        pillStartDate: '',
+        periodDefaultDays: 5
+    };
+
+    let currentDisplayDate = new Date();
+    let isMultiSelectMode = false;
+    let selectedDates = [];
+    let predictedPeriodDates = [];
+    let selectedModalDate = "";
+
+    const shiftHints = {
+        early: '☀️ 目標：朝のルーティン時（例: 07:30）',
+        late: '🌙 目標：夜勤の活動開始時（例: 19:30）',
+        holiday: '🚨 休日：飲む時間を忘れたり、重複しないよう注意！'
+    };
+
+    const holidays = [
+        "2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29",
+        "2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11",
+        "2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23"
+    ];
+
+    // ===== INIT =====
+    function initApp() {
+        const savedState = localStorage.getItem('shiftPillCalendarState');
+        if (savedState) {
+            state = JSON.parse(savedState);
+            if (!state.periods) state.periods = [];
+            if (!state.customShifts) state.customShifts = {};
+        }
+        const savedSettings = localStorage.getItem('shiftPillCalendarSettings');
+        if (savedSettings) {
+            settings = { ...settings, ...JSON.parse(savedSettings) };
+        }
+
+        document.getElementById('current-date-str').innerText = getTodayString().substring(5).replace('-', '/');
+
+        if (window.Notification && Notification.permission === "default") {
+            Notification.requestPermission();
+        }
+
+        updateAllUI();
+        initDrawerSwipe();
+        setInterval(checkNotificationTimer, 60000);
+        checkNotificationTimer();
+    }
+
+    // ===== HELPERS =====
+    function getTodayString() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function getCurrentTimeString() {
+        const now = new Date();
+        return String(now.getHours()).padStart(2,'0') + ":" + String(now.getMinutes()).padStart(2,'0');
+    }
+    function dateRangeArray(startStr, endStr) {
+        const result = [];
+        let cur = new Date(startStr);
+        const end = new Date(endStr);
+        while (cur <= end) {
+            const y = cur.getFullYear();
+            const m = String(cur.getMonth()+1).padStart(2,'0');
+            const d = String(cur.getDate()).padStart(2,'0');
+            result.push(`${y}-${m}-${d}`);
+            cur.setDate(cur.getDate() + 1);
+        }
+        return result;
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ===== 生理ボタン長押し設定 =====
+    // カレンダーセルの長押し（生理トグル）
+    function setupCellHold(cell, dateStr) {
+        let holdTimer = null;
+        let longPressFired = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let scrollCancelled = false;
+        const SCROLL_THRESHOLD = 8; // この距離(px)以上動いたらスクロール扱い
+
+        function triggerPeriodToggle() {
+            const days = settings.periodDefaultDays || 5;
+            const isOn = state.periods.includes(dateStr);
+            if (isOn) {
+                for (let i = 0; i < days; i++) {
+                    const d = new Date(dateStr + 'T00:00:00');
+                    d.setDate(d.getDate() + i);
+                    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                    const idx = state.periods.indexOf(ds);
+                    if (idx > -1) state.periods.splice(idx, 1);
+                }
+                showToast(`🩸 ${days}日分の生理記録を解除しました`);
+            } else {
+                for (let i = 0; i < days; i++) {
+                    const d = new Date(dateStr + 'T00:00:00');
+                    d.setDate(d.getDate() + i);
+                    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                    if (!state.periods.includes(ds)) state.periods.push(ds);
+                }
+                showToast(`🩸 ${days}日間を生理に登録しました`);
+            }
+            saveState();
+            updateAllUI();
+        }
+
+        // タッチ操作（モバイル）
+        cell.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+            scrollCancelled = false;
+            longPressFired = false;
+            holdTimer = setTimeout(() => {
+                if (scrollCancelled) return;
+                longPressFired = true;
+                cell.classList.remove('period-holding');
+                triggerPeriodToggle();
+            }, 600);
+            cell.classList.add('period-holding');
+        }, { passive: true });
+
+        cell.addEventListener('touchmove', (e) => {
+            if (scrollCancelled) return;
+            const t = e.touches[0];
+            const dx = Math.abs(t.clientX - touchStartX);
+            const dy = Math.abs(t.clientY - touchStartY);
+            if (dx > SCROLL_THRESHOLD || dy > SCROLL_THRESHOLD) {
+                // 動きすぎ → スクロール中と判定してタップ・長押しを両方キャンセル
+                scrollCancelled = true;
+                clearTimeout(holdTimer);
+                holdTimer = null;
+                cell.classList.remove('period-holding');
+            }
+        }, { passive: true });
+
+        cell.addEventListener('touchend', (e) => {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            cell.classList.remove('period-holding');
+            if (scrollCancelled || longPressFired) {
+                longPressFired = false;
+                return;
+            }
+            e.preventDefault();
+            handleDayClick(dateStr);
+        });
+
+        cell.addEventListener('touchcancel', () => {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            longPressFired = false;
+            scrollCancelled = false;
+            cell.classList.remove('period-holding');
+        });
+
+        // マウス操作（PC）
+        cell.addEventListener('mousedown', () => {
+            longPressFired = false;
+            holdTimer = setTimeout(() => {
+                longPressFired = true;
+                cell.classList.remove('period-holding');
+                triggerPeriodToggle();
+            }, 600);
+            cell.classList.add('period-holding');
+        });
+
+        cell.addEventListener('mouseup', () => {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            cell.classList.remove('period-holding');
+        });
+
+        cell.addEventListener('mouseleave', () => {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            cell.classList.remove('period-holding');
+        });
+
+        cell.addEventListener('click', () => {
+            if (longPressFired) { longPressFired = false; return; }
+            handleDayClick(dateStr);
+        });
+    }
+
+    // ===== 生理期間モーダル =====
+    function openPeriodDateModal() {
+        const today = getTodayString();
+        document.getElementById('period-start-input').value = today;
+        document.getElementById('period-end-input').value = today;
+        document.getElementById('period-date-modal').classList.add('show');
+    }
+    function closePeriodDateModal() {
+        document.getElementById('period-date-modal').classList.remove('show');
+    }
+    function registerPeriodRange() {
+        const start = document.getElementById('period-start-input').value;
+        const end = document.getElementById('period-end-input').value;
+        if (!start || !end) { showToast('⚠️ 日付を入力してください'); return; }
+        if (start > end) { showToast('⚠️ 開始日が終了日より後です'); return; }
+        const range = dateRangeArray(start, end);
+        range.forEach(d => { if (!state.periods.includes(d)) state.periods.push(d); });
+        saveState();
+        updateAllUI();
+        closePeriodDateModal();
+        showToast(`🩸 ${range.length}日間を生理に登録しました`);
+    }
+
+    // ===== CSV =====
+    function exportAllCSV() {
+        let rows = ['日付,種別,データ'];
+        // シフト
+        const allDates = new Set([
+            ...Object.keys(state.history),
+            ...Object.keys(state.customShifts),
+            ...state.periods
+        ]);
+        [...allDates].sort().forEach(d => {
+            const shift = state.customShifts[d] || state.globalShift;
+            const pill = state.history[d] ? state.history[d] : '';
+            const period = state.periods.includes(d) ? '生理' : '';
+            rows.push(`${d},シフト,${shift}`);
+            if (pill) rows.push(`${d},服用時刻,${pill}`);
+            if (period) rows.push(`${d},生理,あり`);
+        });
+        downloadCSV(rows.join('\n'), `シフト全データ_${getTodayString()}.csv`);
+        showToast('⬇️ 全データをCSV出力しました');
+    }
+
+    function exportPeriodCSV() {
+        let rows = ['日付,生理'];
+        [...state.periods].sort().forEach(d => rows.push(`${d},あり`));
+        downloadCSV(rows.join('\n'), `生理記録_${getTodayString()}.csv`);
+        showToast('🩸 生理記録をCSV出力しました');
+    }
+
+    function exportPillCSV() {
+        let rows = ['日付,服用時刻'];
+        Object.keys(state.history).sort().forEach(d => rows.push(`${d},${state.history[d]}`));
+        downloadCSV(rows.join('\n'), `服用記録_${getTodayString()}.csv`);
+        showToast('💊 服用記録をCSV出力しました');
+    }
+
+    function downloadCSV(content, filename) {
+        const bom = '\uFEFF'; // Excel対応BOM
+        const blob = new Blob([bom + content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importCSV(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const modeEl = document.querySelector('input[name="import-mode"]:checked');
+        const isOverwrite = modeEl && modeEl.value === 'overwrite';
+        if (isOverwrite && !confirm('⚠️ 上書きモードを選択しています。現在のデータがCSVの内容に置き換わります。よろしいですか？')) {
+            event.target.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const text = e.target.result.replace(/^\uFEFF/, '');
+                const lines = text.split('\n').filter(l => l.trim());
+                if (isOverwrite) { state.customShifts = {}; state.history = {}; state.periods = []; }
+                let imported = { shifts: 0, pills: 0, periods: 0 };
+                lines.slice(1).forEach(line => {
+                    const parts = line.split(',');
+                    if (parts.length < 3) return;
+                    const [date, type, value] = parts;
+                    const d = date.trim(), t = type.trim(), v = value.trim();
+                    if (t === 'シフト') { state.customShifts[d] = v; imported.shifts++; }
+                    else if (t === '服用時刻') { state.history[d] = v; imported.pills++; }
+                    else if (t === '生理' && v === 'あり') {
+                        if (!state.periods.includes(d)) state.periods.push(d);
+                        imported.periods++;
+                    }
+                });
+                saveState();
+                updateAllUI();
+                const mode = isOverwrite ? '上書き' : '追記';
+                document.getElementById('import-result').innerText =
+                    `✅ ${mode}完了：シフト${imported.shifts}件 / 服用${imported.pills}件 / 生理${imported.periods}件`;
+                showToast(`✅ CSV ${mode}完了`);
+            } catch(err) {
+                document.getElementById('import-result').innerText = '❌ インポートに失敗しました';
+            }
+        };
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    function openCsvModal() { document.getElementById('csv-modal').classList.add('show'); }
+    function closeCsvModal() {
+        document.getElementById('csv-modal').classList.remove('show');
+        document.getElementById('import-area').classList.remove('show');
+        document.getElementById('import-result').innerText = '';
+    }
+
+    // ===== 設定 =====
+    function openStartDateModal() {
+        const el = document.getElementById('pill-start-date');
+        el.value = settings.pillStartDate || '';
+        const cur = document.getElementById('start-date-current');
+        cur.innerText = settings.pillStartDate
+            ? `現在の設定：${settings.pillStartDate.replace(/-/g, '/')}`
+            : '現在の設定：なし';
+        document.getElementById('start-date-modal').classList.add('show');
+    }
+    function closeStartDateModal() {
+        document.getElementById('start-date-modal').classList.remove('show');
+    }
+    function saveStartDate() {
+        const val = document.getElementById('pill-start-date').value;
+        if (!val) { showToast('⚠️ 日付を選択してください'); return; }
+        settings.pillStartDate = val;
+        settings.periodDefaultDays = parseInt(document.getElementById('period-default-days').value) || 5;
+        localStorage.setItem('shiftPillCalendarSettings', JSON.stringify(settings));
+        closeStartDateModal();
+        updateAllUI();
+        showToast('✅ 設定を保存しました');
+    }
+
+    function openSettingsModal() {
+        document.getElementById('notify-early-time').value = settings.notifyEarlyTime;
+        document.getElementById('notify-late-time').value = settings.notifyLateTime;
+        document.getElementById('settings-modal').classList.add('show');
+    }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.remove('show'); }
+    function saveSettings() {
+        settings.notifyEarlyTime = document.getElementById('notify-early-time').value;
+        settings.notifyLateTime = document.getElementById('notify-late-time').value;
+        localStorage.setItem('shiftPillCalendarSettings', JSON.stringify(settings));
+        closeSettingsModal();
+        showToast('✅ 設定を保存しました');
+        updateAllUI();
+    }
+
+    // ===== 通知 =====
+    function checkNotificationTimer() {
+        if (!window.Notification || Notification.permission !== "granted") return;
+        const todayStr = getTodayString();
+        if (state.history[todayStr]) return;
+        const todaysShift = state.customShifts[todayStr] || state.globalShift;
+        const now = new Date();
+        const currentTime = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+        if (todaysShift === 'early' && currentTime === settings.notifyEarlyTime) {
+            new Notification("💊 ピル服用のアラート", { body: `【昼勤モード】朝の服用タイミングです☀️（設定時刻: ${settings.notifyEarlyTime}）` });
+        } else if (todaysShift === 'late' && currentTime === settings.notifyLateTime) {
+            new Notification("💊 ピル服用のアラート", { body: `【夜勤モード】夜の服用タイミングです🌙（設定時刻: ${settings.notifyLateTime}）` });
+        }
+    }
+
+    // ===== UI SYNC =====
+    function syncTopShiftIndicator() {
+        const todayStr = getTodayString();
+        const todaysShift = state.customShifts[todayStr] || state.globalShift;
+        // 今日のシフトバッジを更新
+        const badge = document.getElementById('today-shift-badge');
+        if (badge) {
+            badge.className = 'today-card-shift ' + todaysShift;
+            badge.innerText = todaysShift === 'early' ? '昼☀️' : todaysShift === 'late' ? '夜🌙' : '休💤';
+        }
+        // 前回服用日時を取得
+        const todayStr2 = getTodayString();
+        const sortedDates = Object.keys(state.history).sort().reverse();
+        // 今日服用済みなら今日を除いた直近、未服用なら単純に直近
+        const lastDate = state.history[todayStr2]
+            ? sortedDates.find(d => d < todayStr2)
+            : sortedDates[0];
+
+        if (lastDate && state.history[lastDate]) {
+            const d = lastDate; // "YYYY-MM-DD"
+            const label = d === todayStr2 ? '今日' :
+                          d === (() => { const y = new Date(); y.setDate(y.getDate()-1); return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'); })() ? '昨日' :
+                          d.substring(5).replace('-', '/');
+            document.getElementById('target-time-hint').innerText = `💊 前回服用：${label} ${state.history[lastDate]}`;
+        } else {
+            document.getElementById('target-time-hint').innerText = '💊 前回服用：記録なし';
+        }
+    }
+
+    function updateStatusUI() {
+        const todayStr = getTodayString();
+        const statusDisplay = document.getElementById('status-display');
+        const mainBtn = document.getElementById('record-main-btn');
+
+        if (state.history[todayStr]) {
+            statusDisplay.innerText = `服用済みです ⭕ (${state.history[todayStr]})`;
+            statusDisplay.className = "status-value taken";
+            mainBtn.className = "record-btn locked";
+            mainBtn.innerText = "本日は服用記録済みです 🔒 (タップで解除)";
+        } else {
+            statusDisplay.innerText = "まだ飲んでいません ❌";
+            statusDisplay.className = "status-value not-taken";
+            mainBtn.className = "record-btn";
+            mainBtn.innerText = "今のタイミングで服用を記録する 💊";
+        }
+
+
+    }
+
+    // ===== MAIN BUTTON =====
+    function handleMainButtonClick() {
+        const todayStr = getTodayString();
+        if (state.history[todayStr]) {
+            if (confirm("本日の服用記録を取り消しますか？")) {
+                delete state.history[todayStr];
+                saveState();
+                updateAllUI();
+            }
+        } else {
+            state.history[todayStr] = getCurrentTimeString();
+            saveState();
+            updateAllUI();
+        }
+    }
+
+    function togglePeriodToday() {
+        const todayStr = getTodayString();
+        const idx = state.periods.indexOf(todayStr);
+        if (idx > -1) {
+            state.periods.splice(idx, 1);
+            showToast('🩸 今日の生理登録を解除しました');
+        } else {
+            state.periods.push(todayStr);
+            showToast('🩸 今日を生理期間に登録しました');
+        }
+        saveState();
+        updateAllUI();
+    }
+
+    // ===== CALENDAR =====
+    function navigateMonth(direction) {
+        currentDisplayDate.setMonth(currentDisplayDate.getMonth() + direction);
+        renderCalendar();
+        updateTodayNavBtn();
+    }
+    function goToToday() {
+        currentDisplayDate = new Date();
+        renderCalendar();
+        updateTodayNavBtn();
+    }
+    function updateTodayNavBtn() {
+        const btn = document.getElementById('today-nav-btn');
+        if (!btn) return;
+        const now = new Date();
+        const isNow = currentDisplayDate.getFullYear() === now.getFullYear()
+                   && currentDisplayDate.getMonth()    === now.getMonth();
+        btn.style.display = isNow ? 'none' : 'inline-block';
+    }
+
+    function toggleMultiSelectMode() {
+        isMultiSelectMode = !isMultiSelectMode;
+        const btn = document.getElementById('mode-toggle-btn');
+        const bulkBar = document.getElementById('bulk-bar');
+        if (isMultiSelectMode) {
+            btn.classList.add('mode-active');
+            btn.innerText = "🟢 選択中... (タップで解除)";
+            bulkBar.style.display = 'flex';
+            closeDrawer();
+        } else {
+            btn.classList.remove('mode-active');
+            btn.innerText = "🖱️ 複数選択";
+            bulkBar.style.display = 'none';
+            selectedDates = [];
+            renderCalendar();
+        }
+    }
+
+    function assignPeriodToSelected() {
+        if (selectedDates.length === 0) {
+            showToast('⚠️ 日付が選択されていません');
+            return;
+        }
+        const count = selectedDates.length;
+        selectedDates.forEach(d => {
+            if (!state.periods.includes(d)) state.periods.push(d);
+        });
+        saveState();
+        selectedDates = [];
+        isMultiSelectMode = false;
+        document.getElementById('mode-toggle-btn').classList.remove('mode-active');
+        document.getElementById('mode-toggle-btn').innerText = '🖱️ 複数選択';
+        document.getElementById('bulk-bar').style.display = 'none';
+        updateAllUI();
+        showToast(`🩸 ${count}日間を生理期間に登録しました`);
+    }
+
+    function assignShiftToSelected(shiftType) {
+        if (selectedDates.length === 0) {
+            showToast('⚠️ 日付が選択されていません');
+            return;
+        }
+        const count = selectedDates.length;
+        selectedDates.forEach(d => { state.customShifts[d] = shiftType; });
+        saveState();
+        selectedDates = [];
+        isMultiSelectMode = false;
+        document.getElementById('mode-toggle-btn').classList.remove('mode-active');
+        document.getElementById('mode-toggle-btn').innerText = '🖱️ 複数選択';
+        document.getElementById('bulk-bar').style.display = 'none';
+        updateAllUI();
+        showToast(`✅ ${count}日のシフトを設定しました`);
+    }
+
+    function handleDayClick(dateStr) {
+        if (isMultiSelectMode) {
+            const idx = selectedDates.indexOf(dateStr);
+            if (idx > -1) selectedDates.splice(idx, 1);
+            else selectedDates.push(dateStr);
+            renderCalendar();
+        } else {
+            openModal(dateStr);
+        }
+    }
+
+    function renderCalendar() {
+        const container = document.getElementById('calendar-days-container');
+        container.innerHTML = '';
+
+        const year = currentDisplayDate.getFullYear();
+        const month = currentDisplayDate.getMonth();
+        document.getElementById('calendar-month-text').innerText = `${year}年 ${month+1}月`;
+
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month+1, 0);
+        let startOffset = firstDay.getDay() - 1;
+        if (startOffset === -1) startOffset = 6;
+
+        const total = Math.ceil((startOffset + lastDay.getDate()) / 7) * 7;
+        const todayStr = getTodayString();
+
+        for (let i = 0; i < total; i++) {
+            const cellDate = new Date(year, month, 1 - startOffset + i);
+            const cy = cellDate.getFullYear();
+            const cm = String(cellDate.getMonth()+1).padStart(2,'0');
+            const cd = String(cellDate.getDate()).padStart(2,'0');
+            const dateStr = `${cy}-${cm}-${cd}`;
+
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+
+            if (cellDate.getMonth() !== month) cell.classList.add('other-month');
+
+            const dow = cellDate.getDay();
+            if (dow === 6) cell.classList.add('sat');
+            else if (dow === 0) cell.classList.add('sun');
+            if (holidays.includes(dateStr)) cell.classList.add('holiday');
+            if (dateStr === todayStr) cell.classList.add('today');
+            if (state.history[dateStr]) cell.classList.add('pill-taken');
+            if (state.periods.includes(dateStr)) cell.classList.add('is-period');
+
+            if (selectedDates.includes(dateStr)) cell.classList.add('multi-selected');
+
+            const dayShift = state.customShifts[dateStr] || state.globalShift;
+            cell.classList.add(`shift-${dayShift}`);
+
+            const shiftText = "";
+            const isPeriod = state.periods.includes(dateStr);
+            const isPillTaken = !!state.history[dateStr];
+            const centerMark = isPillTaken && isPeriod ? '🩸✅' : isPillTaken ? '✅' : isPeriod ? '🩸' : '';
+
+            cell.innerHTML = `
+                <div class="cell-date">${cellDate.getDate()}</div>
+                <div class="cell-pill-status">${centerMark}</div>
+                <div class="cell-shift-badge"></div>
+            `;
+
+            // 長押しで生理トグル、通常タップでモーダル/複数選択（setupCellHold内でclick管理）
+            setupCellHold(cell, dateStr);
+
+            container.appendChild(cell);
+        }
+    }
+
+    // ===== MODAL =====
+    function openModal(dateStr) {
+        selectedModalDate = dateStr;
+        const formatted = dateStr.replace('-', '年').replace('-', '月') + '日';
+        document.getElementById('modal-date-title').innerText = formatted;
+        document.getElementById('mbtn-pill').style.borderColor = state.history[dateStr] ? 'var(--accent-glow)' : 'rgba(255,255,255,0.05)';
+        const isOnPeriod = state.periods.includes(dateStr);
+        const days = settings.periodDefaultDays || 5;
+        const periodBtn = document.getElementById('mbtn-period');
+        periodBtn.style.borderColor = isOnPeriod ? 'var(--sun-hol-color)' : 'rgba(255,255,255,0.05)';
+        periodBtn.innerText = isOnPeriod
+            ? `🩸 生理を解除する（${days}日分）`
+            : `🩸 生理を記録する（${days}日間）`;
+        document.getElementById('date-modal').classList.add('show');
+    }
+    function closeModal() { document.getElementById('date-modal').classList.remove('show'); }
+
+    function modalTogglePill() {
+        if (state.history[selectedModalDate]) delete state.history[selectedModalDate];
+        else state.history[selectedModalDate] = getCurrentTimeString();
+        saveState();
+        updateAllUI();
+        openModal(selectedModalDate);
+    }
+
+    function modalTogglePeriod() {
+        const days = settings.periodDefaultDays || 5;
+        const isOn = state.periods.includes(selectedModalDate);
+        if (isOn) {
+            // OFFにする：設定日数分まとめて削除
+            for (let i = 0; i < days; i++) {
+                const d = new Date(selectedModalDate + 'T00:00:00');
+                d.setDate(d.getDate() + i);
+                const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                const idx = state.periods.indexOf(ds);
+                if (idx > -1) state.periods.splice(idx, 1);
+            }
+            showToast(`🩸 ${days}日分の生理記録を解除しました`);
+        } else {
+            // ONにする：設定日数分まとめて登録
+            for (let i = 0; i < days; i++) {
+                const d = new Date(selectedModalDate + 'T00:00:00');
+                d.setDate(d.getDate() + i);
+                const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                if (!state.periods.includes(ds)) state.periods.push(ds);
+            }
+            showToast(`🩸 ${selectedModalDate.substring(5).replace('-','/')}〜${days}日間を生理に登録しました`);
+        }
+        saveState();
+        updateAllUI();
+        openModal(selectedModalDate);
+    }
+
+    function modalSetShift(shiftType) {
+        state.customShifts[selectedModalDate] = shiftType;
+        saveState();
+        updateAllUI();
+        closeModal();
+    }
+
+    // ===== 予測 =====
+    function calculatePeriodPrediction() {
+        predictedPeriodDates = [];
+
+        // ── 次回生理予測テキスト ──
+        const predEl = document.getElementById('period-prediction-text');
+        if (!state.periods || state.periods.length === 0) {
+            if (predEl) predEl.innerText = '🔮 予測：データ不足';
+        } else {
+            const sorted = [...state.periods].sort().map(d => new Date(d));
+            const starts = [];
+            for (let i = 0; i < sorted.length; i++) {
+                if (i === 0) starts.push(sorted[i]);
+                else if ((sorted[i] - sorted[i-1]) / 86400000 > 4) starts.push(sorted[i]);
+            }
+            const last = starts[starts.length - 1];
+            let cycle = 28;
+            if (starts.length >= 2) {
+                let total = 0;
+                for (let i = 1; i < starts.length; i++) total += (starts[i] - starts[i-1]) / 86400000;
+                cycle = Math.round(total / (starts.length - 1));
+            }
+            const next = new Date(last.getTime());
+            next.setDate(last.getDate() + cycle);
+            const nm = next.getMonth() + 1;
+            const nd = next.getDate();
+            const label = starts.length >= 2 ? `（周期${cycle}日）` : '（周期推定中）';
+            if (predEl) predEl.innerText = `🔮 次回予測：${nm}/${nd}ごろ ${label}`;
+
+            // predictedPeriodDatesは内部計算用に残す（カレンダー描画では使わないが予約）
+            for (let j = 0; j < 5; j++) {
+                const p = new Date(next.getTime());
+                p.setDate(next.getDate() + j);
+                predictedPeriodDates.push(
+                    `${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,'0')}-${String(p.getDate()).padStart(2,'0')}`
+                );
+            }
+        }
+
+        // ── 飲み忘れカウンター（開始日〜昨日まで） ──
+        const now = new Date();
+        const todayDateStr = getTodayString();
+        let missCount = 0;
+        if (settings.pillStartDate) {
+            let cur = new Date(settings.pillStartDate);
+            const yesterday = new Date(now);
+            yesterday.setDate(yesterday.getDate() - 1);
+            while (cur <= yesterday) {
+                const ds = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+                if (!state.history[ds]) missCount++;
+                cur.setDate(cur.getDate() + 1);
+            }
+        }
+        const numEl = document.getElementById('miss-count-num');
+        const cardEl = document.getElementById('miss-counter');
+        if (numEl) {
+            numEl.innerText = missCount;
+            numEl.style.color = missCount === 0 ? '#81c784' : missCount <= 1 ? '#ffb74d' : '#ff5252';
+        }
+        if (cardEl) {
+            cardEl.style.borderColor = missCount >= 2
+                ? 'rgba(255,82,82,0.4)'
+                : 'rgba(255,255,255,0.05)';
+        }
+    }
+
+    // ===== ドロワー =====
+    function toggleDrawer() {
+        const drawer = document.getElementById('drawer');
+        if (drawer.classList.contains('show')) {
+            closeDrawer();
+        } else {
+            openDrawer();
+        }
+    }
+    function closeDrawer() {
+        document.getElementById('drawer').classList.remove('show');
+        document.getElementById('drawer-overlay').classList.remove('show');
+        document.body.style.overflow = ''; // スクロール復元
+        const tab = document.getElementById('pull-tab');
+        if (tab) tab.querySelector('.pull-tab-label').innerText = 'メニュー ︿';
+    }
+
+    // スワイプでドロワー開閉
+    function initDrawerSwipe() {
+        const drawer = document.getElementById('drawer');
+        const tab = document.getElementById('pull-tab');
+        let startY = 0, isDragging = false, swiped = false;
+
+        // ── タブ：touchのみで完結（clickは使わない）──
+        tab.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+            swiped = false;
+        }, { passive: true });
+
+        tab.addEventListener('touchmove', (e) => {
+            const dy = e.touches[0].clientY - startY;
+            if (dy < -12) { swiped = true; openDrawer(); }
+        }, { passive: true });
+
+        tab.addEventListener('touchend', (e) => {
+            e.preventDefault(); // clickの合成を防ぐ
+            if (!swiped) openDrawer(); // スワイプしてなければタップ→開く
+            swiped = false;
+        }, { passive: false });
+
+        // PC用（マウスクリック）
+        tab.addEventListener('mouseup', () => { toggleDrawer(); });
+
+        // ── ドロワー：下スワイプで閉じる ──
+        drawer.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+            isDragging = true;
+        }, { passive: true });
+
+        drawer.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const dy = e.touches[0].clientY - startY;
+            if (dy > 0) {
+                e.preventDefault(); // 背景スクロール防止
+                drawer.classList.add('no-transition');
+                drawer.style.transform = `translateY(${dy}px)`;
+            }
+        }, { passive: false });
+
+        drawer.addEventListener('touchend', (e) => {
+            isDragging = false;
+            drawer.classList.remove('no-transition');
+            const dy = e.changedTouches[0].clientY - startY;
+            if (dy > 80) {
+                drawer.style.transform = '';
+                closeDrawer();
+            } else {
+                drawer.style.transform = '';
+            }
+        });
+    }
+
+    function openDrawer() {
+        const drawer = document.getElementById('drawer');
+        const overlay = document.getElementById('drawer-overlay');
+        const tab = document.getElementById('pull-tab');
+        if (drawer.classList.contains('show')) return;
+        drawer.classList.add('show');
+        overlay.classList.add('show');
+        document.body.style.overflow = 'hidden'; // 背景スクロール防止
+        if (tab) tab.querySelector('.pull-tab-label').innerText = 'メニュー ﹀';
+    }
+
+    function openPeriodAnalysis() {
+        const modal = document.getElementById('period-analysis-modal');
+        const contentEl = document.getElementById('period-analysis-content');
+
+        if (!state.periods || state.periods.length === 0) {
+            contentEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-sub);">🩸 生理データがまだ登録されていません</div>';
+            modal.classList.add('show');
+            return;
+        }
+
+        const sorted = [...state.periods].sort().map(d => new Date(d + 'T00:00:00'));
+        const starts = [], durations = [];
+        let groupStart = sorted[0], prev = sorted[0], groupLen = 1;
+        for (let i = 1; i < sorted.length; i++) {
+            const diff = (sorted[i] - prev) / 86400000;
+            if (diff <= 2) { groupLen++; }
+            else { starts.push(groupStart); durations.push(groupLen); groupStart = sorted[i]; groupLen = 1; }
+            prev = sorted[i];
+        }
+        starts.push(groupStart); durations.push(groupLen);
+
+        const cycles = [];
+        for (let i = 1; i < starts.length; i++) cycles.push(Math.round((starts[i] - starts[i-1]) / 86400000));
+        const avgCycle = cycles.length > 0 ? Math.round(cycles.reduce((a,b)=>a+b,0)/cycles.length) : 28;
+        const avgDur   = Math.round(durations.reduce((a,b)=>a+b,0)/durations.length);
+
+        const last = starts[starts.length-1];
+        const next = new Date(last); next.setDate(last.getDate() + avgCycle);
+
+        let html = '';
+        if (cycles.length > 0) {
+            html += `<div style="margin-bottom:10px;padding:8px 10px;background:#16131c;border-radius:10px;">`;
+            html += `<div style="color:var(--text-main);font-weight:bold;margin-bottom:6px;">📋 過去の周期</div>`;
+            cycles.forEach((c,i) => {
+                const sd = starts[i];
+                html += `<div>${sd.getMonth()+1}/${sd.getDate()} 開始 → <span style="color:#ff9494;">${c}日後に次回</span></div>`;
+            });
+            html += `</div>`;
+        }
+        html += `<div style="padding:8px 10px;background:#16131c;border-radius:10px;">`;
+        html += `<div style="color:var(--text-main);font-weight:bold;margin-bottom:6px;">📊 サマリー</div>`;
+        html += `<div>記録した生理：<span style="color:#c9a8ff;">${starts.length}回</span></div>`;
+        html += `<div>平均周期：<span style="color:#c9a8ff;">${avgCycle}日</span>${cycles.length < 2 ? ' <span style="font-size:0.72rem;">（推定中）</span>' : ''}</div>`;
+        html += `<div>平均生理日数：<span style="color:#ff9494;">${avgDur}日</span></div>`;
+        html += `<div>次回予測：<span style="color:#ff9494;">${next.getMonth()+1}/${next.getDate()}ごろ</span></div>`;
+        html += `</div>`;
+
+        contentEl.innerHTML = html;
+        modal.classList.add('show');
+    }
+    function closePeriodAnalysis() {
+        document.getElementById('period-analysis-modal').classList.remove('show');
+    }
+
+    // ===== SAVE & UPDATE =====
+    function saveState() {
+        localStorage.setItem('shiftPillCalendarState', JSON.stringify(state));
+    }
+
+    function updateAllUI() {
+        calculatePeriodPrediction();
+        updateStatusUI();
+        renderCalendar();
+        syncTopShiftIndicator();
+    }
+
+    window.onload = initApp;
+</script>
+
+</body>
+</html>
