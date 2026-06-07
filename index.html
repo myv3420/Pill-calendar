@@ -41,7 +41,8 @@
             flex-direction: column;
             align-items: center;
             line-height: 1.4;
-            padding-bottom: 20px;
+            /* ▼ 修正：Androidナビバー分の余白を追加 */
+            padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
         }
 
         .container {
@@ -259,7 +260,6 @@
             border-color: #ba6b7c;
         }
 
-        /* 長押し中のフラッシュ表示 */
         .day-cell.period-holding {
             outline: 2px solid rgba(255, 148, 148, 0.9);
             background-color: rgba(168, 76, 92, 0.25) !important;
@@ -296,12 +296,10 @@
             line-height: 1;
         }
 
-
-        /* ⚙️ 設定ドロワー */
-        /* 引っ張りタブ */
+        /* ▼ 修正：Androidナビバーの上に出るよう bottom を調整 */
         .pull-tab {
             position: fixed;
-            bottom: 0;
+            bottom: env(safe-area-inset-bottom, 56px);
             left: 50%;
             transform: translateX(-50%);
             width: 120px;
@@ -391,7 +389,6 @@
         .drawer-btn.period { background-color: #5c2230; color: #ffb3b3; border-color: rgba(168,76,92,0.5); }
         .drawer-btn.mode-active { background: #b494ff; color: #120036; font-weight: 900; box-shadow: 0 0 10px rgba(180,148,255,0.4); }
 
-        /* モーダル共通 */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -419,7 +416,6 @@
         }
         .modal-close { margin-top: 15px; color: var(--text-sub); background: transparent; border: none; cursor: pointer; font-size: 0.85rem; }
 
-        /* 設定モーダル */
         .settings-modal-content {
             background: #252030;
             width: 90%;
@@ -476,7 +472,6 @@
             margin-top: 8px;
         }
 
-        /* CSVモーダル */
         .csv-modal-content {
             background: #252030;
             width: 90%;
@@ -516,9 +511,7 @@
             display: none;
         }
         .import-area.show { display: block; }
-        .import-file-input {
-            display: none;
-        }
+        .import-file-input { display: none; }
         .import-file-label {
             display: block;
             padding: 10px;
@@ -537,10 +530,9 @@
             text-align: center;
         }
 
-        /* トースト通知 */
         .toast {
             position: fixed;
-            bottom: 30px;
+            bottom: calc(80px + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translateX(-50%) translateY(20px);
             background: #2e293a;
@@ -603,7 +595,6 @@
         </div>
     </div>
 
-    <!-- 複数選択中のみ表示される一括バー -->
     <div id="bulk-bar" style="display:none; margin: 6px 10px 0 10px; gap: 6px; flex-direction: column;">
         <div style="display:flex; gap:6px;">
             <button class="drawer-btn early" style="flex:1;" onclick="assignShiftToSelected('early')">昼☀️一括</button>
@@ -614,13 +605,11 @@
 
 </div>
 
-<!-- ⚙️ フローティングボタン -->
 <div class="pull-tab" id="pull-tab">
     <div class="pull-tab-bar"></div>
     <div class="pull-tab-label">メニュー ︿</div>
 </div>
 
-<!-- ドロワー -->
 <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer">
     <div class="drawer-handle" onclick="closeDrawer()" style="cursor:pointer; padding: 8px 0; margin: -8px 0 8px 0; width:100%; display:flex; justify-content:center;"><div style="width:36px;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;"></div></div>
@@ -649,7 +638,6 @@
     </div>
 </div>
 
-<!-- 生理分析モーダル -->
 <div class="modal-overlay" id="period-analysis-modal" onclick="closePeriodAnalysis()">
     <div class="modal-content" style="max-width:340px;text-align:left;" onclick="event.stopPropagation()">
         <div class="modal-title" style="text-align:center;">🩸 生理周期の分析</div>
@@ -658,7 +646,6 @@
     </div>
 </div>
 
-<!-- 日付クリックモーダル -->
 <div class="modal-overlay" id="date-modal" onclick="closeModal()">
     <div class="modal-content" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-date-title">0000年00月00日</div>
@@ -674,7 +661,6 @@
     </div>
 </div>
 
-<!-- 生理長押し：日付指定モーダル -->
 <div class="modal-overlay" id="period-date-modal" onclick="closePeriodDateModal()">
     <div class="modal-content" onclick="event.stopPropagation()">
         <div class="modal-title">🩸 生理期間を日付指定</div>
@@ -694,7 +680,6 @@
     </div>
 </div>
 
-<!-- ピル開始日設定モーダル -->
 <div class="modal-overlay" id="start-date-modal" onclick="closeStartDateModal()">
     <div class="modal-content" onclick="event.stopPropagation()">
         <div class="modal-title">⚙️ ピル・生理の初期設定</div>
@@ -718,7 +703,6 @@
     </div>
 </div>
 
-<!-- CSVモーダル -->
 <div class="modal-overlay" id="csv-modal" onclick="closeCsvModal()">
     <div class="csv-modal-content" onclick="event.stopPropagation()">
         <div class="modal-title">📂 CSV バックアップ</div>
@@ -767,7 +751,6 @@
     </div>
 </div>
 
-<!-- 設定モーダル -->
 <div class="modal-overlay" id="settings-modal" onclick="closeSettingsModal()">
     <div class="settings-modal-content" onclick="event.stopPropagation()">
         <div class="modal-title">⚙️ 設定</div>
@@ -782,17 +765,14 @@
                 <input type="time" id="notify-late-time" class="settings-time-input" value="19:30">
             </div>
         </div>
-
         <button class="settings-save-btn" onclick="saveSettings()">✅ 設定を保存する</button>
         <button class="modal-close" onclick="closeSettingsModal()">閉じる</button>
     </div>
 </div>
 
-<!-- トースト -->
 <div class="toast" id="toast"></div>
 
 <script>
-    // ===== STATE =====
     let state = {
         globalShift: 'early',
         history: {},
@@ -826,7 +806,6 @@
         "2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23"
     ];
 
-    // ===== INIT =====
     function initApp() {
         const savedState = localStorage.getItem('shiftPillCalendarState');
         if (savedState) {
@@ -838,20 +817,16 @@
         if (savedSettings) {
             settings = { ...settings, ...JSON.parse(savedSettings) };
         }
-
         document.getElementById('current-date-str').innerText = getTodayString().substring(5).replace('-', '/');
-
         if (window.Notification && Notification.permission === "default") {
             Notification.requestPermission();
         }
-
         updateAllUI();
         initDrawerSwipe();
         setInterval(checkNotificationTimer, 60000);
         checkNotificationTimer();
     }
 
-    // ===== HELPERS =====
     function getTodayString() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -881,15 +856,13 @@
         setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    // ===== 生理ボタン長押し設定 =====
-    // カレンダーセルの長押し（生理トグル）
     function setupCellHold(cell, dateStr) {
         let holdTimer = null;
         let longPressFired = false;
         let touchStartX = 0;
         let touchStartY = 0;
         let scrollCancelled = false;
-        const SCROLL_THRESHOLD = 8; // この距離(px)以上動いたらスクロール扱い
+        const SCROLL_THRESHOLD = 8;
 
         function triggerPeriodToggle() {
             const days = settings.periodDefaultDays || 5;
@@ -916,7 +889,6 @@
             updateAllUI();
         }
 
-        // タッチ操作（モバイル）
         cell.addEventListener('touchstart', (e) => {
             const t = e.touches[0];
             touchStartX = t.clientX;
@@ -938,7 +910,6 @@
             const dx = Math.abs(t.clientX - touchStartX);
             const dy = Math.abs(t.clientY - touchStartY);
             if (dx > SCROLL_THRESHOLD || dy > SCROLL_THRESHOLD) {
-                // 動きすぎ → スクロール中と判定してタップ・長押しを両方キャンセル
                 scrollCancelled = true;
                 clearTimeout(holdTimer);
                 holdTimer = null;
@@ -966,7 +937,6 @@
             cell.classList.remove('period-holding');
         });
 
-        // マウス操作（PC）
         cell.addEventListener('mousedown', () => {
             longPressFired = false;
             holdTimer = setTimeout(() => {
@@ -995,7 +965,6 @@
         });
     }
 
-    // ===== 生理期間モーダル =====
     function openPeriodDateModal() {
         const today = getTodayString();
         document.getElementById('period-start-input').value = today;
@@ -1018,10 +987,8 @@
         showToast(`🩸 ${range.length}日間を生理に登録しました`);
     }
 
-    // ===== CSV =====
     function exportAllCSV() {
         let rows = ['日付,種別,データ'];
-        // シフト
         const allDates = new Set([
             ...Object.keys(state.history),
             ...Object.keys(state.customShifts),
@@ -1054,7 +1021,7 @@
     }
 
     function downloadCSV(content, filename) {
-        const bom = '\uFEFF'; // Excel対応BOM
+        const bom = '\uFEFF';
         const blob = new Blob([bom + content], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1114,7 +1081,6 @@
         document.getElementById('import-result').innerText = '';
     }
 
-    // ===== 設定 =====
     function openStartDateModal() {
         const el = document.getElementById('pill-start-date');
         el.value = settings.pillStartDate || '';
@@ -1153,7 +1119,6 @@
         updateAllUI();
     }
 
-    // ===== 通知 =====
     function checkNotificationTimer() {
         if (!window.Notification || Notification.permission !== "granted") return;
         const todayStr = getTodayString();
@@ -1161,7 +1126,6 @@
         const todaysShift = state.customShifts[todayStr] || state.globalShift;
         const now = new Date();
         const currentTime = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-
         if (todaysShift === 'early' && currentTime === settings.notifyEarlyTime) {
             new Notification("💊 ピル服用のアラート", { body: `【昼勤モード】朝の服用タイミングです☀️（設定時刻: ${settings.notifyEarlyTime}）` });
         } else if (todaysShift === 'late' && currentTime === settings.notifyLateTime) {
@@ -1169,26 +1133,21 @@
         }
     }
 
-    // ===== UI SYNC =====
     function syncTopShiftIndicator() {
         const todayStr = getTodayString();
         const todaysShift = state.customShifts[todayStr] || state.globalShift;
-        // 今日のシフトバッジを更新
         const badge = document.getElementById('today-shift-badge');
         if (badge) {
             badge.className = 'today-card-shift ' + todaysShift;
             badge.innerText = todaysShift === 'early' ? '昼☀️' : todaysShift === 'late' ? '夜🌙' : '休💤';
         }
-        // 前回服用日時を取得
         const todayStr2 = getTodayString();
         const sortedDates = Object.keys(state.history).sort().reverse();
-        // 今日服用済みなら今日を除いた直近、未服用なら単純に直近
         const lastDate = state.history[todayStr2]
             ? sortedDates.find(d => d < todayStr2)
             : sortedDates[0];
-
         if (lastDate && state.history[lastDate]) {
-            const d = lastDate; // "YYYY-MM-DD"
+            const d = lastDate;
             const label = d === todayStr2 ? '今日' :
                           d === (() => { const y = new Date(); y.setDate(y.getDate()-1); return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'); })() ? '昨日' :
                           d.substring(5).replace('-', '/');
@@ -1202,7 +1161,6 @@
         const todayStr = getTodayString();
         const statusDisplay = document.getElementById('status-display');
         const mainBtn = document.getElementById('record-main-btn');
-
         if (state.history[todayStr]) {
             statusDisplay.innerText = `服用済みです ⭕ (${state.history[todayStr]})`;
             statusDisplay.className = "status-value taken";
@@ -1214,11 +1172,8 @@
             mainBtn.className = "record-btn";
             mainBtn.innerText = "今のタイミングで服用を記録する 💊";
         }
-
-
     }
 
-    // ===== MAIN BUTTON =====
     function handleMainButtonClick() {
         const todayStr = getTodayString();
         if (state.history[todayStr]) {
@@ -1248,7 +1203,6 @@
         updateAllUI();
     }
 
-    // ===== CALENDAR =====
     function navigateMonth(direction) {
         currentDisplayDate.setMonth(currentDisplayDate.getMonth() + direction);
         renderCalendar();
@@ -1287,14 +1241,9 @@
     }
 
     function assignPeriodToSelected() {
-        if (selectedDates.length === 0) {
-            showToast('⚠️ 日付が選択されていません');
-            return;
-        }
+        if (selectedDates.length === 0) { showToast('⚠️ 日付が選択されていません'); return; }
         const count = selectedDates.length;
-        selectedDates.forEach(d => {
-            if (!state.periods.includes(d)) state.periods.push(d);
-        });
+        selectedDates.forEach(d => { if (!state.periods.includes(d)) state.periods.push(d); });
         saveState();
         selectedDates = [];
         isMultiSelectMode = false;
@@ -1306,10 +1255,7 @@
     }
 
     function assignShiftToSelected(shiftType) {
-        if (selectedDates.length === 0) {
-            showToast('⚠️ 日付が選択されていません');
-            return;
-        }
+        if (selectedDates.length === 0) { showToast('⚠️ 日付が選択されていません'); return; }
         const count = selectedDates.length;
         selectedDates.forEach(d => { state.customShifts[d] = shiftType; });
         saveState();
@@ -1336,31 +1282,24 @@
     function renderCalendar() {
         const container = document.getElementById('calendar-days-container');
         container.innerHTML = '';
-
         const year = currentDisplayDate.getFullYear();
         const month = currentDisplayDate.getMonth();
         document.getElementById('calendar-month-text').innerText = `${year}年 ${month+1}月`;
-
         const firstDay = new Date(year, month, 1);
         const lastDay = new Date(year, month+1, 0);
         let startOffset = firstDay.getDay() - 1;
         if (startOffset === -1) startOffset = 6;
-
         const total = Math.ceil((startOffset + lastDay.getDate()) / 7) * 7;
         const todayStr = getTodayString();
-
         for (let i = 0; i < total; i++) {
             const cellDate = new Date(year, month, 1 - startOffset + i);
             const cy = cellDate.getFullYear();
             const cm = String(cellDate.getMonth()+1).padStart(2,'0');
             const cd = String(cellDate.getDate()).padStart(2,'0');
             const dateStr = `${cy}-${cm}-${cd}`;
-
             const cell = document.createElement('div');
             cell.className = 'day-cell';
-
             if (cellDate.getMonth() !== month) cell.classList.add('other-month');
-
             const dow = cellDate.getDay();
             if (dow === 6) cell.classList.add('sat');
             else if (dow === 0) cell.classList.add('sun');
@@ -1368,31 +1307,22 @@
             if (dateStr === todayStr) cell.classList.add('today');
             if (state.history[dateStr]) cell.classList.add('pill-taken');
             if (state.periods.includes(dateStr)) cell.classList.add('is-period');
-
             if (selectedDates.includes(dateStr)) cell.classList.add('multi-selected');
-
             const dayShift = state.customShifts[dateStr] || state.globalShift;
             cell.classList.add(`shift-${dayShift}`);
-
-            const shiftText = "";
             const isPeriod = state.periods.includes(dateStr);
             const isPillTaken = !!state.history[dateStr];
             const centerMark = isPillTaken && isPeriod ? '🩸✅' : isPillTaken ? '✅' : isPeriod ? '🩸' : '';
-
             cell.innerHTML = `
                 <div class="cell-date">${cellDate.getDate()}</div>
                 <div class="cell-pill-status">${centerMark}</div>
                 <div class="cell-shift-badge"></div>
             `;
-
-            // 長押しで生理トグル、通常タップでモーダル/複数選択（setupCellHold内でclick管理）
             setupCellHold(cell, dateStr);
-
             container.appendChild(cell);
         }
     }
 
-    // ===== MODAL =====
     function openModal(dateStr) {
         selectedModalDate = dateStr;
         const formatted = dateStr.replace('-', '年').replace('-', '月') + '日';
@@ -1421,7 +1351,6 @@
         const days = settings.periodDefaultDays || 5;
         const isOn = state.periods.includes(selectedModalDate);
         if (isOn) {
-            // OFFにする：設定日数分まとめて削除
             for (let i = 0; i < days; i++) {
                 const d = new Date(selectedModalDate + 'T00:00:00');
                 d.setDate(d.getDate() + i);
@@ -1431,7 +1360,6 @@
             }
             showToast(`🩸 ${days}日分の生理記録を解除しました`);
         } else {
-            // ONにする：設定日数分まとめて登録
             for (let i = 0; i < days; i++) {
                 const d = new Date(selectedModalDate + 'T00:00:00');
                 d.setDate(d.getDate() + i);
@@ -1452,11 +1380,8 @@
         closeModal();
     }
 
-    // ===== 予測 =====
     function calculatePeriodPrediction() {
         predictedPeriodDates = [];
-
-        // ── 次回生理予測テキスト ──
         const predEl = document.getElementById('period-prediction-text');
         if (!state.periods || state.periods.length === 0) {
             if (predEl) predEl.innerText = '🔮 予測：データ不足';
@@ -1480,8 +1405,6 @@
             const nd = next.getDate();
             const label = starts.length >= 2 ? `（周期${cycle}日）` : '（周期推定中）';
             if (predEl) predEl.innerText = `🔮 次回予測：${nm}/${nd}ごろ ${label}`;
-
-            // predictedPeriodDatesは内部計算用に残す（カレンダー描画では使わないが予約）
             for (let j = 0; j < 5; j++) {
                 const p = new Date(next.getTime());
                 p.setDate(next.getDate() + j);
@@ -1490,8 +1413,6 @@
                 );
             }
         }
-
-        // ── 飲み忘れカウンター（開始日〜昨日まで） ──
         const now = new Date();
         const todayDateStr = getTodayString();
         let missCount = 0;
@@ -1518,30 +1439,24 @@
         }
     }
 
-    // ===== ドロワー =====
     function toggleDrawer() {
         const drawer = document.getElementById('drawer');
-        if (drawer.classList.contains('show')) {
-            closeDrawer();
-        } else {
-            openDrawer();
-        }
+        if (drawer.classList.contains('show')) closeDrawer();
+        else openDrawer();
     }
     function closeDrawer() {
         document.getElementById('drawer').classList.remove('show');
         document.getElementById('drawer-overlay').classList.remove('show');
-        document.body.style.overflow = ''; // スクロール復元
+        document.body.style.overflow = '';
         const tab = document.getElementById('pull-tab');
         if (tab) tab.querySelector('.pull-tab-label').innerText = 'メニュー ︿';
     }
 
-    // スワイプでドロワー開閉
     function initDrawerSwipe() {
         const drawer = document.getElementById('drawer');
         const tab = document.getElementById('pull-tab');
         let startY = 0, isDragging = false, swiped = false;
 
-        // ── タブ：touchのみで完結（clickは使わない）──
         tab.addEventListener('touchstart', (e) => {
             startY = e.touches[0].clientY;
             swiped = false;
@@ -1553,15 +1468,13 @@
         }, { passive: true });
 
         tab.addEventListener('touchend', (e) => {
-            e.preventDefault(); // clickの合成を防ぐ
-            if (!swiped) openDrawer(); // スワイプしてなければタップ→開く
+            e.preventDefault();
+            if (!swiped) openDrawer();
             swiped = false;
         }, { passive: false });
 
-        // PC用（マウスクリック）
         tab.addEventListener('mouseup', () => { toggleDrawer(); });
 
-        // ── ドロワー：下スワイプで閉じる ──
         drawer.addEventListener('touchstart', (e) => {
             startY = e.touches[0].clientY;
             isDragging = true;
@@ -1571,7 +1484,7 @@
             if (!isDragging) return;
             const dy = e.touches[0].clientY - startY;
             if (dy > 0) {
-                e.preventDefault(); // 背景スクロール防止
+                e.preventDefault();
                 drawer.classList.add('no-transition');
                 drawer.style.transform = `translateY(${dy}px)`;
             }
@@ -1597,20 +1510,18 @@
         if (drawer.classList.contains('show')) return;
         drawer.classList.add('show');
         overlay.classList.add('show');
-        document.body.style.overflow = 'hidden'; // 背景スクロール防止
+        document.body.style.overflow = 'hidden';
         if (tab) tab.querySelector('.pull-tab-label').innerText = 'メニュー ﹀';
     }
 
     function openPeriodAnalysis() {
         const modal = document.getElementById('period-analysis-modal');
         const contentEl = document.getElementById('period-analysis-content');
-
         if (!state.periods || state.periods.length === 0) {
             contentEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-sub);">🩸 生理データがまだ登録されていません</div>';
             modal.classList.add('show');
             return;
         }
-
         const sorted = [...state.periods].sort().map(d => new Date(d + 'T00:00:00'));
         const starts = [], durations = [];
         let groupStart = sorted[0], prev = sorted[0], groupLen = 1;
@@ -1621,15 +1532,12 @@
             prev = sorted[i];
         }
         starts.push(groupStart); durations.push(groupLen);
-
         const cycles = [];
         for (let i = 1; i < starts.length; i++) cycles.push(Math.round((starts[i] - starts[i-1]) / 86400000));
         const avgCycle = cycles.length > 0 ? Math.round(cycles.reduce((a,b)=>a+b,0)/cycles.length) : 28;
         const avgDur   = Math.round(durations.reduce((a,b)=>a+b,0)/durations.length);
-
         const last = starts[starts.length-1];
         const next = new Date(last); next.setDate(last.getDate() + avgCycle);
-
         let html = '';
         if (cycles.length > 0) {
             html += `<div style="margin-bottom:10px;padding:8px 10px;background:#16131c;border-radius:10px;">`;
@@ -1647,7 +1555,6 @@
         html += `<div>平均生理日数：<span style="color:#ff9494;">${avgDur}日</span></div>`;
         html += `<div>次回予測：<span style="color:#ff9494;">${next.getMonth()+1}/${next.getDate()}ごろ</span></div>`;
         html += `</div>`;
-
         contentEl.innerHTML = html;
         modal.classList.add('show');
     }
@@ -1655,7 +1562,6 @@
         document.getElementById('period-analysis-modal').classList.remove('show');
     }
 
-    // ===== SAVE & UPDATE =====
     function saveState() {
         localStorage.setItem('shiftPillCalendarState', JSON.stringify(state));
     }
